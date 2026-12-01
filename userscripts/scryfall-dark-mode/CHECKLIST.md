@@ -13,5 +13,5 @@
 - [ ] /privacy
 - [ ] /contact
 - [ ] /404
-- [ ] /donate
+- [x] /donate
 - [ ] /bots
