@@ -8,7 +8,7 @@ Rules for the Scryfall Dark Mode userscript in `userscripts/scryfall-dark-mode`.
 - `lib/styles/variables.css` holds every color as a `--sdm-*` custom property. It is loaded first
 - `lib/styles/global.css` holds site-wide styles
 - `lib/styles/card.css`, `advanced.css`, `sets.css`, `docs.css` and `docs-syntax.css` hold page-specific styles. `docs.css` covers every `/docs/*` page through the shared `.reference-doc` and `.prose` markup
-- `lib/toggle-light.svg` and `lib/toggle-dark.svg` are the toggle icons
+- `lib/toggle-light.svg` and `lib/toggle-dark.svg` are the toggle icons. `lib/select-*.svg` and `lib/paypal-icon.svg` are the recolored background icons that `variables.css` points to
 - `dist/` is build output. Rebuild it after every change
 
 ## Styling rules
@@ -19,7 +19,7 @@ Rules for the Scryfall Dark Mode userscript in `userscripts/scryfall-dark-mode`.
     - Example: if the global text color is light but a site rule turns `p` near-black, target `p` in the page stylesheet and set it back
 - Scryfall's own rules usually win, so the dark mode rules use `!important`. Match the specificity of the site rule when it is not enough
 - Soften colors instead of using the site's saturated defaults. Keep each color recognizable by hue (for example mana symbols, rarity stars, prices and pills)
-- Icons and arrows drawn as `background-image` SVGs cannot take a CSS color. Add a recolored data URI variable in `variables.css` and note that the color is baked in so it must be kept in sync. Mana symbols are softened with a filter instead
+- Icons and arrows drawn as `background-image` SVGs cannot take a CSS color. Save a recolored SVG file in `lib/`, point a `url()` variable in `variables.css` at it, and note that the color is baked in so it must be kept in sync. Vite inlines the file as a data URI in the build. Mana symbols are softened with a filter instead
 - Keep the header from shifting between themes. The dark-mode toggle button must stay the same width as the site's `.header-link.icon-only`
 - Keep the card search icon. Reset `background-color` on the header search elements, not the `background` shorthand
 - Match the existing file's indent. `.prettierrc` uses 4 spaces, but some older stylesheets in this project still use 2. Do not reformat unrelated lines

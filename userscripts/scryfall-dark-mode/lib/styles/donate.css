@@ -1,0 +1,33 @@
+/* Scryfall Dark Mode - Donate page styles */
+.donation-stripe-amount {
+    background-color: var(--sdm-donation-link-bg) !important;
+    color: var(--sdm-text-muted-less) !important;
+}
+
+.donation-service:not(.patreon) {
+    background: var(--sdm-donation-link-bg) !important;
+}
+
+/* The Cash App wordmark is too dark for the dark box. The rest of the logo stays as on the site */
+.donation-service svg path[fill="#1C1D1F"] {
+    fill: var(--sdm-text) !important;
+}
+
+/* PayPal - the first two paths are the "Pay" and "Pal" text and the last four are the old icon. Hide the old icon and draw paypal-icon.svg in the same spot (the left 31 of the 124 viewBox units) */
+.donation-service[title="Paypal"] svg {
+    background: var(--sdm-donation-paypal-icon) no-repeat left center / auto 100%;
+}
+.donation-service[title="Paypal"] svg path:nth-child(n + 3) {
+    display: none;
+}
+.donation-service[title="Paypal"] svg path:nth-child(1) {
+    fill: var(--sdm-donation-paypal-pay) !important;
+}
+.donation-service[title="Paypal"] svg path:nth-child(2) {
+    fill: var(--sdm-donation-paypal-pal) !important;
+}
+
+/* Donation disclamer */
+.donation-disclaimer {
+    color: var(--sdm-text-muted) !important;
+}
