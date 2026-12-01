@@ -8,7 +8,7 @@ Rules for the Scryfall Dark Mode userscript in `userscripts/scryfall-dark-mode`.
 - `lib/styles/variables.css` holds every color as a `--sdm-*` custom property. It is loaded first
 - `lib/styles/global.css` holds site-wide styles
 - `lib/styles/card.css`, `advanced.css`, `sets.css`, `docs.css` and `docs-syntax.css` hold page-specific styles. `docs.css` covers every `/docs/*` page through the shared `.reference-doc` and `.prose` markup
-- `lib/toggle-light.svg` and `lib/toggle-dark.svg` are the toggle icons. `lib/select-*.svg` and `lib/paypal-icon.svg` are the recolored background icons that `variables.css` points to
+- `lib/toggle-light.svg` and `lib/toggle-dark.svg` are the toggle icons. `lib/select-*.svg`, `lib/paypal-icon.svg` and `lib/bots-bg.svg` and `lib/slack-logo.svg` are the recolored background images that `variables.css` points to
 - `dist/` is build output. Rebuild it after every change
 
 ## Styling rules

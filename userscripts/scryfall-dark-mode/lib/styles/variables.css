@@ -2,7 +2,6 @@
 :root {
     /* Surfaces, darkest to lightest */
     --sdm-footer: #191524;
-    --sdm-surface-code: #1a1526;
     --sdm-bg: #211c30;
     --sdm-surface-card: #262034;
     --sdm-surface: #2a2438;
@@ -78,4 +77,11 @@
     --sdm-donation-paypal-pay: #ffffff;
     --sdm-donation-paypal-pal: #007dd1;
     --sdm-donation-paypal-icon: url("../paypal-icon.svg");
+
+    /* Bots page. The cube lines in bots-bg.svg are #2a2438, the same as --sdm-surface. Keep them in sync */
+    --sdm-bots-bg: url("../bots-bg.svg");
+    /* The wordmark in slack-logo.svg is #e8e8ea, the same as --sdm-text. Keep them in sync */
+    --sdm-bots-slack-logo: url("../slack-logo.svg");
+    /* Discord blurple, softened from the site's #7289da */
+    --sdm-bots-discord: #6a7dc2;
 }

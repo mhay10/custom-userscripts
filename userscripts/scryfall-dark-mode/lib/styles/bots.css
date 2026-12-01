@@ -1,0 +1,62 @@
+/* Scryfall Dark Mode - Bots page styles */
+
+/* Banner behind the Slack and Discord cards: the site tiles a light cube pattern, so it is redrawn locally in dark colors */
+.bot-marketing {
+    background-color: var(--sdm-bg) !important;
+    background-image: var(--sdm-bots-bg) !important;
+}
+
+/* Buttons: the site forces the panel footer buttons white with !important and leaves the rest light, and :hover turns them white */
+.bot-marketing .button-n,
+.marketing-features .button-n,
+.reference-jump .button-n {
+    background-color: var(--sdm-surface-card) !important;
+    border-color: var(--sdm-border) !important;
+    color: var(--sdm-text-muted-less) !important;
+}
+.bot-marketing .button-n:hover,
+.bot-marketing .button-n:focus,
+.marketing-features .button-n:hover,
+.marketing-features .button-n:focus,
+.reference-jump .button-n:hover,
+.reference-jump .button-n:focus {
+    background-color: var(--sdm-surface) !important;
+}
+.bot-marketing .button-n path,
+.marketing-features .button-n path,
+.reference-jump .button-n path {
+    fill: var(--sdm-btn-icon) !important;
+}
+
+/* Panels: shared dark surfaces for the Slack and Discord cards. Per-panel colors follow below */
+.bot-marketing-panel-desc {
+    background-color: var(--sdm-surface-card) !important;
+    color: var(--sdm-text) !important;
+}
+.bot-marketing-panel-footer {
+    background-color: var(--sdm-surface) !important;
+}
+.bot-marketing-panel-warn {
+    color: var(--sdm-text-muted) !important;
+}
+
+/* Panels - Slack: the site draws a white banner with a black wordmark, so both are swapped for dark versions */
+.bot-marketing-panel.slack .bot-marketing-panel-title,
+.bot-marketing-panel.slack .bot-marketing-panel-desc,
+.bot-marketing-panel.slack .bot-marketing-panel-footer {
+    border-color: var(--sdm-border) !important;
+}
+.bot-marketing-panel.slack .bot-marketing-panel-title {
+    background-color: var(--sdm-surface) !important;
+    background-image: var(--sdm-bots-slack-logo) !important;
+}
+
+/* Panels - Discord: keeps its blurple banner and outline, using the softened color */
+.bot-marketing-panel.discord .bot-marketing-panel-title,
+.bot-marketing-panel.discord .bot-marketing-panel-desc,
+.bot-marketing-panel.discord .bot-marketing-panel-footer {
+    border-color: var(--sdm-bots-discord) !important;
+}
+.bot-marketing-panel.discord .bot-marketing-panel-title {
+    background-color: var(--sdm-bots-discord) !important;
+}

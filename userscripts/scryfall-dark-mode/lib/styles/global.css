@@ -33,7 +33,7 @@ label,
     color: var(--sdm-text-muted-less) !important;
 }
 
-/* Global - code/pre/monospace tags */
+/* Global - code/pre/monospace tags take their parent's background instead of a separate fill */
 code,
 pre,
 .code,
@@ -41,7 +41,7 @@ pre,
 [class*="language-"],
 pre code,
 code[class*="language-"] {
-    background-color: var(--sdm-surface-code) !important;
+    background-color: inherit !important;
     color: var(--sdm-text) !important;
     border-color: var(--sdm-border) !important;
 }

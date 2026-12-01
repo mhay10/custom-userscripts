@@ -1,5 +1,6 @@
 # Darkmode Page Themeing Completion Checklist
 
+- [ ] /
 - [x] /card
 - [x] /sets
 - [x] /sets/[code]
@@ -10,8 +11,7 @@
 - [x] /advanced
 - [ ] /blog
 - [ ] /blog/category/*
-- [ ] /privacy
 - [x] /contact
 - [ ] /404
 - [x] /donate
-- [ ] /bots
+- [x] /bots
