@@ -1,0 +1,36 @@
+/* Scryfall Dark Mode - Contact page styles */
+
+/* Page and sidebar: the site uses a light gray page and its mauve (#4f4255) sidebar, like the /docs menu */
+.control-panel,
+.control-panel-content {
+    background-color: var(--sdm-bg) !important;
+    color: var(--sdm-text) !important;
+}
+.sidebar {
+    background-color: var(--sdm-surface) !important;
+}
+
+/* Form card: near-white body, with a lilac title bar and a gray footer strip */
+.form-n {
+    background-color: var(--sdm-surface-card) !important;
+    border-color: var(--sdm-border) !important;
+    color: var(--sdm-text) !important;
+}
+.form-n-title {
+    background-color: var(--sdm-surface) !important;
+    border-bottom-color: var(--sdm-border) !important;
+    color: var(--sdm-text) !important;
+}
+.form-n-stage {
+    background-color: var(--sdm-surface) !important;
+    border-top-color: var(--sdm-border) !important;
+}
+.form-n-hint {
+    color: var(--sdm-text-muted) !important;
+}
+
+/* The site's focus style is a white fill and a gray glow, so the border takes the accent instead */
+.form-n-input:focus {
+    border-color: var(--sdm-accent) !important;
+    box-shadow: none !important;
+}

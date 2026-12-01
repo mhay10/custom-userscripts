@@ -11,7 +11,7 @@
 - [ ] /blog
 - [ ] /blog/category/*
 - [ ] /privacy
-- [ ] /contact
+- [x] /contact
 - [ ] /404
 - [x] /donate
 - [ ] /bots

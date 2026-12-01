@@ -10,6 +10,7 @@ import setsStyles from "../lib/styles/sets.css?inline";
 import cardStyles from "../lib/styles/card.css?inline";
 import teamStyles from "../lib/styles/team.css?inline";
 import donateStyles from "../lib/styles/donate.css?inline";
+import contactStyles from "../lib/styles/contact.css?inline";
 import toggleLightSvg from "../lib/toggle-light.svg?raw";
 import toggleDarkSvg from "../lib/toggle-dark.svg?raw";
 
@@ -24,6 +25,7 @@ const darkModeStyles = [
     cardStyles,
     teamStyles,
     donateStyles,
+    contactStyles,
 ].join("\n");
 // import toggleDarkSvg from "../lib/toggle-dark.svg?raw";
 

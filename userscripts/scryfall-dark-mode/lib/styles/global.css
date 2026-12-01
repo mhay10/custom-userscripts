@@ -83,6 +83,11 @@ code[class*="language-"] {
     stroke: currentColor !important;
 }
 
+/* Match #header background color to darkmode color scheme */
+#header {
+    background-color: var(--sdm-surface) !important;
+}
+
 /* Remove border around #header search */
 #header input,
 #header form,
