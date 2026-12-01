@@ -12,9 +12,11 @@ import teamStyles from "../lib/styles/team.css?inline";
 import donateStyles from "../lib/styles/donate.css?inline";
 import contactStyles from "../lib/styles/contact.css?inline";
 import botsStyles from "../lib/styles/bots.css?inline";
+import blogStyles from "../lib/styles/blog.css?inline";
 import toggleLightSvg from "../lib/toggle-light.svg?raw";
 import toggleDarkSvg from "../lib/toggle-dark.svg?raw";
 
+// Concatenate all stylesheets together
 const darkModeStyles = [
     variablesStyles,
     globalStyles,
@@ -28,8 +30,8 @@ const darkModeStyles = [
     donateStyles,
     contactStyles,
     botsStyles,
+    blogStyles,
 ].join("\n");
-// import toggleDarkSvg from "../lib/toggle-dark.svg?raw";
 
 function main(): void {
     // Avoid re-injecting if the dark mode styles if they already exists

@@ -9,8 +9,8 @@
 - [x] /docs/syntax
 - [x] /team
 - [x] /advanced
-- [ ] /blog
-- [ ] /blog/category/*
+- [x] /blog
+- [x] /blog/category/*
 - [x] /contact
 - [ ] /404 <-- Look into this page to see how/if darkmode should be added
 - [x] /donate

@@ -1,0 +1,85 @@
+/* Scryfall Dark Mode - Blog styles (/blog, /blog/category/*, /blog/*) */
+
+/* Masthead: the site's mauve (#2b253a) band with the orbit artwork */
+.blog-masthead {
+    background-color: var(--sdm-surface-set) !important;
+    border-top-color: var(--sdm-divider-soft) !important;
+}
+
+/* Posts: the site fades a light gray into white behind each post, and its title links are near-black */
+.blog-post-large {
+    background: var(--sdm-bg) !important;
+}
+.blog-post-large-title a {
+    color: var(--sdm-text) !important;
+}
+.blog-post-large:not(:first-child),
+.blog-post-small:not(:first-child) {
+    border-top-color: var(--sdm-border) !important;
+}
+
+/* The one-line archival notes: the site's dark purple link color and icon fill */
+.blog-post-small {
+    background: var(--sdm-bg) !important;
+}
+.blog-post-small-content {
+    color: var(--sdm-accent) !important;
+}
+.blog-post-small-content path,
+.blog-post-small-content g {
+    fill: var(--sdm-accent) !important;
+}
+
+/* Category and date pills under each post, and buttons inside a post body */
+.blog-post-metadata .button-n,
+.blog-post-large .prose .button-n {
+    background-color: var(--sdm-surface-card) !important;
+    border-color: var(--sdm-border) !important;
+    color: var(--sdm-text-muted-less) !important;
+}
+.blog-post-metadata .button-n:hover,
+.blog-post-metadata .button-n:focus,
+.blog-post-large .prose .button-n:hover,
+.blog-post-large .prose .button-n:focus {
+    background-color: var(--sdm-surface) !important;
+}
+.blog-post-large .prose .button-n path {
+    fill: var(--sdm-btn-icon) !important;
+}
+.blog-post-metadata .button-n.muted-n {
+    color: var(--sdm-text-muted) !important;
+}
+
+/* Post body */
+.blog-post-large .prose img {
+    box-shadow: none !important;
+}
+.blog-post-large .prose th {
+    color: var(--sdm-text-muted) !important;
+}
+.blog-post-large .prose pre {
+    background-color: var(--sdm-surface) !important;
+    color: var(--sdm-text) !important;
+}
+
+/* Embedded decklists (used in "Introducing Goblin Cratermaker") */
+.scryfall-decklist-embed {
+    background-color: var(--sdm-surface-card) !important;
+    border-color: var(--sdm-border) !important;
+}
+.scryfall-decklist-embed-title-block {
+    border-bottom-color: var(--sdm-border) !important;
+}
+.scryfall-decklist-embed-title-block a path,
+.scryfall-decklist-embed-title-block a g {
+    fill: var(--sdm-btn-icon) !important;
+}
+.scryfall-decklist-embed-category.sideboard {
+    border-top-color: var(--sdm-border) !important;
+}
+.scryfall-decklist-embed-card {
+    color: var(--sdm-accent) !important;
+}
+.deck-list-section-title {
+    color: var(--sdm-text-muted) !important;
+}
