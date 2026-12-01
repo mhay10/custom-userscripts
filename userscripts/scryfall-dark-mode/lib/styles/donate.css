@@ -13,12 +13,15 @@
     fill: var(--sdm-text) !important;
 }
 
-/* PayPal - the first two paths are the "Pay" and "Pal" text and the last four are the old icon. Hide the old icon and draw paypal-icon.svg in the same spot (the left 31 of the 124 viewBox units) */
+/* PayPal - the first two paths are the "Pay" and "Pal" text and the last four are the old icon. Hide the old icon and draw paypal-icon.svg in the same spot */
 .donation-service[title="Paypal"] svg {
+    box-sizing: content-box;
+    flex-shrink: 0;
     background: var(--sdm-donation-paypal-icon) no-repeat left center / auto 100%;
+    background-position-x: -4px;
 }
 .donation-service[title="Paypal"] svg path:nth-child(n + 3) {
-    display: none;
+    display: none !important;
 }
 .donation-service[title="Paypal"] svg path:nth-child(1) {
     fill: var(--sdm-donation-paypal-pay) !important;
