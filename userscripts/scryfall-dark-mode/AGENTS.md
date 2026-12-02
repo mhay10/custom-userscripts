@@ -4,7 +4,9 @@ Rules for the Scryfall Dark Mode userscript in `userscripts/scryfall-dark-mode`.
 
 ## Project layout
 
-- `src/main.ts` imports every stylesheet with `?inline`, joins them, and injects one `<style id="scryfall-dark-mode-styles">`. It also adds the light/dark toggle button to `#header`
+- `src/main.ts` is the entry point. It runs the re-injection guard, calls `injectStyles` and waits for `#header .header-links` before adding the toggle
+- `src/styles.ts` imports every stylesheet with `?inline`, joins them, and injects them as one constructed `CSSStyleSheet` in `document.adoptedStyleSheets`. Scryfall's CSP blocks an inline `<style>` tag on Chromium, so it only falls back to `<style id="scryfall-dark-mode-styles">` when a constructed sheet is unavailable. It also exports `setStylesEnabled`. Add new stylesheets here
+- `src/toggle.ts` adds the light/dark toggle button to `#header` and handles its click
 - `lib/styles/variables.css` holds every color as a `--sdm-*` custom property. It is loaded first
 - `lib/styles/global.css` holds site-wide styles
 - `lib/styles/card.css`, `advanced.css`, `sets.css`, `docs.css` and `docs-syntax.css` hold page-specific styles. `docs.css` covers every `/docs/*` page through the shared `.reference-doc` and `.prose` markup
@@ -26,7 +28,7 @@ Rules for the Scryfall Dark Mode userscript in `userscripts/scryfall-dark-mode`.
 
 ## Build and checks
 
-- Build with `npm run build` inside this folder. Always rebuild after editing CSS or `main.ts`, and wait for the edit to finish first so the build contains it
+- Build with `npm run build` inside this folder. Always rebuild after editing CSS or any file in `src/`, and wait for the edit to finish first so the build contains it
 - From the repo root, run `npx eslint userscripts/scryfall-dark-mode/src` and `npx prettier --check` on the files you changed
 
 ## Testing with a browser
@@ -34,7 +36,7 @@ Rules for the Scryfall Dark Mode userscript in `userscripts/scryfall-dark-mode`.
 - Test every visual change in a real browser with the Playwright browser tools. Do not rely only on reading the CSS
 - Inject the built `dist/Scryfall-Dark-Mode.user.js` into the live page
     - Serve it through a `page.route` on a `scryfall.com` URL such as `https://scryfall.com/__dm.js**`, then load it with `addScriptTag`. Scryfall's CSP blocks inline scripts
-    - The CSP also blocks the inline `<style>` the script adds. Copy the injected style text into a `CSSStyleSheet` and set `document.adoptedStyleSheets`
+    - The script adds its styles through `document.adoptedStyleSheets`, so they apply without any workaround. Check that no `Content Security Policy` error appears in the console and that `document.adoptedStyleSheets.length` is 1
     - Set styles from code with the DOM style API, not `style=""` attributes
     - Remove the route and any preview elements when finished
 - Check both computed styles (`getComputedStyle`) and a screenshot
