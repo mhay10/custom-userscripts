@@ -4,6 +4,28 @@ import { LOGGER } from "../logger";
 import { STATE } from "../state";
 import { RepoData } from "../types";
 
+/** Requests one page of repos and parses it; returns `null` when the response is an error */
+async function fetchRepoPage(pageNum: number): Promise<Document | null> {
+    const params = new URLSearchParams({
+        location: CONFIG.pagination.location,
+        repos_cursor: "" + pageNum,
+    });
+    const response = await fetch(`${CONFIG.pagination.endpoint}?${params}`, {
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
+    if (!response.ok) return null;
+
+    return new DOMParser().parseFromString(await response.text(), "text/html");
+}
+
+/** Parses every repo list item in a fetched page into state */
+function collectRepos(page: Document): void {
+    page.querySelectorAll("li").forEach((li) => {
+        const data = parseRepoNode(li);
+        if (data) STATE.repos.set(data.path, data);
+    });
+}
+
 /** Fetches all paginated repo pages, rendering the sidebar incrementally as each arrives */
 export async function injectCategorizedRepos(): Promise<void> {
     // Don't request more repos if already being requested
@@ -14,26 +36,11 @@ export async function injectCategorizedRepos(): Promise<void> {
     for (let pageNum = 1; pageNum <= CONFIG.pagination.maxPages && !lastPage; pageNum++) {
         LOGGER.debug(`Fetching page ${pageNum} of repos...`);
 
-        // Send request to get next page of repos
-        const params = new URLSearchParams({
-            location: CONFIG.pagination.location,
-            repos_cursor: "" + pageNum,
-        });
-        const response = await fetch(`${CONFIG.pagination.endpoint}?${params}`, {
-            headers: { "X-Requested-With": "XMLHttpRequest" },
-        });
-
         // Stop fetching if the response returns an error
-        if (!response.ok) break;
+        const html = await fetchRepoPage(pageNum);
+        if (!html) break;
 
-        // Parse HTML from response
-        const html = new DOMParser().parseFromString(await response.text(), "text/html");
-
-        // Get all repo elements in the HTML and extract the data
-        html.querySelectorAll("li").forEach((li) => {
-            const data = parseRepoNode(li);
-            if (data) STATE.repos.set(data.path, data);
-        });
+        collectRepos(html);
 
         // Render updated repo data
         renderRepos();
@@ -51,6 +58,18 @@ export async function injectCategorizedRepos(): Promise<void> {
     STATE.paginationComplete = true;
 }
 
+/** Strips the origin and leading slash from a repo href */
+function normalizeRepoPath(href: string): string {
+    return href
+        .replace(/^https?:\/\/[^\/]+/, "") // Remove https:// url portion
+        .replace(/^\//, ""); // Remove starting slashes
+}
+
+/** Returns the category label for a repo owner, using "Personal" for the current user's repos */
+function getOwnerLabel(owner: string): string {
+    return owner.toLowerCase() === STATE.currentUser ? "Personal" : owner;
+}
+
 /**
  * Extracts repo owner, name, path, and avatar from a sidebar repo list node
  *
@@ -65,9 +84,7 @@ function parseRepoNode(node: HTMLElement): RepoData | null {
 
     // Cleanup URL to not be absolute or have a leading slash
     const rawHref = linkElem.getAttribute("href") || "";
-    const cleanPath = rawHref
-        .replace(/^https?:\/\/[^\/]+/, "") // Remove https:// url portion
-        .replace(/^\//, ""); // Remove starting slashes
+    const cleanPath = normalizeRepoPath(rawHref);
 
     // Split URL into parts and make sure that enough exist
     const parts = cleanPath.split("/");
@@ -82,7 +99,7 @@ function parseRepoNode(node: HTMLElement): RepoData | null {
     // Return parsed object
     return {
         name: repoName,
-        owner: repoOwner.toLowerCase() === STATE.currentUser ? "Personal" : repoOwner, // Use "Personal" label for current users's repos
+        owner: getOwnerLabel(repoOwner),
         path: cleanPath,
         href: rawHref,
         avatarSrc: avatarSrc,
@@ -117,60 +134,103 @@ function buildCategoryHtml(category: string, repos: RepoData[]): HTMLElement {
     return categoryElem;
 }
 
-/** Groups the current repos by owner and renders them into the sidebar container */
-function renderRepos(): void {
-    // Get the existing repo list element
-    const existingList = document.querySelector(CONFIG.selectors.repoList) as HTMLElement;
-    if (!existingList?.parentElement) return;
-
-    // Get or create the new grouped repos container
-    let categoriesElem = document.querySelector(CONFIG.selectors.categorizedRepoList);
-    if (!categoriesElem) {
-        categoriesElem = document.createElement("div");
-        categoriesElem.setAttribute("id", CONFIG.selectors.categorizedRepoList.slice(1));
-
-        // Add newly created element to DOM
-        existingList.parentElement.insertBefore(categoriesElem, existingList);
-    } else {
+/** Gets the grouped repos container, creating it before the original repo list when missing */
+function getOrCreateRepoContainer(existingList: HTMLElement): HTMLElement | null {
+    const existing = document.querySelector<HTMLElement>(CONFIG.selectors.categorizedRepoList);
+    if (existing) {
         // Clear HTML contents if it already exists
-        categoriesElem.innerHTML = "";
+        existing.innerHTML = "";
+        return existing;
     }
 
-    // Convert state's flat repo list into grouped sections
+    if (!existingList.parentElement) return null;
+
+    const container = document.createElement("div");
+    container.setAttribute("id", CONFIG.selectors.categorizedRepoList.slice(1));
+
+    // Add newly created element to DOM
+    existingList.parentElement.insertBefore(container, existingList);
+    return container;
+}
+
+/**
+ * Groups repos by owner. Groups are sorted alphabetically with the current user's repos first,
+ * and the repos in each group are sorted alphabetically
+ */
+function groupReposByOwner(repos: Iterable<RepoData>): Map<string, RepoData[]> {
+    // Convert flat repo list into grouped sections
     const categories = new Map<string, RepoData[]>();
-    STATE.repos.forEach((repo) => {
+    for (const repo of repos) {
         const group = categories.get(repo.owner);
         if (group) group.push(repo);
         else categories.set(repo.owner, [repo]);
-    });
+    }
 
     // Sort the grouped sections alphabetically with current user's repos first
-    const sortedCategories = Array.from(categories.keys()).sort((a, b) => {
+    const sortedNames = Array.from(categories.keys()).sort((a, b) => {
         if (a === "Personal") return -1;
         if (b === "Personal") return 1;
         return a.localeCompare(b, undefined, { sensitivity: "base" });
     });
 
+    // Sort the repos in each section alphabetically
+    const sorted = new Map<string, RepoData[]>();
+    for (const name of sortedNames) {
+        const group = categories.get(name) ?? [];
+        group.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+        sorted.set(name, group);
+    }
+    return sorted;
+}
+
+/** Groups the current repos by owner and renders them into the sidebar container */
+function renderRepos(): void {
+    // Get the existing repo list element
+    const existingList = document.querySelector<HTMLElement>(CONFIG.selectors.repoList);
+    if (!existingList?.parentElement) return;
+
+    const categoriesElem = getOrCreateRepoContainer(existingList);
+    if (!categoriesElem) return;
+
     // Convert each group to HTML and add to DOM
     const docFrag = document.createDocumentFragment();
-    sortedCategories.forEach((category) => {
-        // Get repos and sort them alphabetically
-        const repos = categories.get(category);
-        if (!repos) return;
-        repos.sort((a, b) =>
-            a.name.localeCompare(b.name, undefined, {
-                sensitivity: "base",
-            })
-        );
-
-        // Build the HTML for the repo category
-        const categoryHtml = buildCategoryHtml(category, repos);
-        docFrag.appendChild(categoryHtml);
+    groupReposByOwner(STATE.repos.values()).forEach((repos, category) => {
+        docFrag.appendChild(buildCategoryHtml(category, repos));
     });
     categoriesElem.appendChild(docFrag);
 
     // Keep personal category from closing due to GitHub's post-render logic
-    keepPersonalCategoryOpen(categoriesElem as HTMLElement);
+    keepPersonalCategoryOpen(categoriesElem);
+}
+
+/** Tracks whether the user clicked the summary, which means a close is theirs and must stay */
+function watchUserToggle(summary: HTMLElement | null): () => boolean {
+    let userToggled = false;
+    summary?.addEventListener("click", () => {
+        userToggled = true;
+    });
+    return () => userToggled;
+}
+
+/** Re-opens a details element when it closes during the settle window, unless the user closed it */
+function reopenWhileSettling(elem: HTMLDetailsElement, isUserToggled: () => boolean): void {
+    // Track the start of the observation window
+    const startedAt = performance.now();
+
+    // Create mutation observer to watch for when the details tag is closed
+    const observer = new MutationObserver(() => {
+        // Only correct an unwanted close during the settle window
+        if (elem.open) return;
+        if (isUserToggled() || performance.now() - startedAt > CONFIG.delays.personalOpenSettle) {
+            observer.disconnect();
+            return;
+        }
+        elem.open = true;
+    });
+    observer.observe(elem, { attributes: true, attributeFilter: ["open"] });
+
+    // Stop watching after the settle window
+    setTimeout(() => observer.disconnect(), CONFIG.delays.personalOpenSettle);
 }
 
 /** Re-opens the Personal group if GitHub's post-render reflow closes it within the settle window */
@@ -181,21 +241,7 @@ function keepPersonalCategoryOpen(container: HTMLElement): void {
     );
     if (!personalElem) return;
 
-    // Track the start of the observation window
-    const startedAt = performance.now();
-
-    // Create mutation observer to watch for when the details tag is closed
-    const observer = new MutationObserver(() => {
-        // Only correct an unwanted close during the settle window
-        if (personalElem.open) return;
-        if (performance.now() - startedAt > CONFIG.delays.personalOpenSettle) {
-            observer.disconnect();
-            return;
-        }
-        personalElem.open = true;
-    });
-    observer.observe(personalElem, { attributes: true, attributeFilter: ["open"] });
-
-    // Stop watching after the settle window so manual closes stick
-    setTimeout(() => observer.disconnect(), CONFIG.delays.personalOpenSettle);
+    // A click on the summary is the user closing it, so stop correcting from then on
+    const isUserToggled = watchUserToggle(personalElem.querySelector("summary"));
+    reopenWhileSettling(personalElem, isUserToggled);
 }

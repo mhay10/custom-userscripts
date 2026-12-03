@@ -25,12 +25,16 @@ async function init(): Promise<void> {
     });
 }
 
-/** Inject custom UI elements */
-async function injectUI(): Promise<void> {
-    // Reset state flags so re-injection works
+/** Reset state flags so re-injection works */
+function resetState(): void {
     STATE.paginationComplete = false;
     STATE.copilotHidden = false;
     STATE.repos.clear();
+}
+
+/** Inject custom UI elements */
+async function injectUI(): Promise<void> {
+    resetState();
 
     hideUiElements();
     injectSidebarStyles();

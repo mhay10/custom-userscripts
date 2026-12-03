@@ -3,68 +3,80 @@ import { CONFIG } from "../config";
 import { LOGGER } from "../logger";
 import { Query, QueueItem } from "../types";
 
-export async function injectQueues(): Promise<void> {
-    // Remove any existing queues from previous page loads
-    document.querySelectorAll(".better-gh-dash-queue").forEach((elem) => elem.remove());
+interface QueueConfig {
+    title: string;
+    query: Query;
+}
 
-    // Build list of query name and search query
-    const queueConfigs: { title: string; query: Query }[] = [
-        {
-            title: "Assigned Issues",
-            query: CONFIG.queries.assignedIssues,
-        },
-        {
-            title: "Review Requests",
-            query: CONFIG.queries.reviewRequestedPRs,
-        },
-        {
-            title: "Created Pull Requests",
-            query: CONFIG.queries.authoredPRs,
-        },
-    ];
+/** Queues shown above the main feed, in display order */
+const QUEUES: QueueConfig[] = [
+    {
+        title: "Assigned Issues",
+        query: CONFIG.queries.assignedIssues,
+    },
+    {
+        title: "Review Requests",
+        query: CONFIG.queries.reviewRequestedPRs,
+    },
+    {
+        title: "Created Pull Requests",
+        query: CONFIG.queries.authoredPRs,
+    },
+];
+
+/** Removes any existing queues from previous page loads */
+function clearQueues(): void {
+    document.querySelectorAll(".better-gh-dash-queue").forEach((elem) => elem.remove());
+}
+
+/** Inserts an empty queue before the anchor for each config, for progressive item adding */
+function insertPlaceholders(configs: QueueConfig[], anchor: Element): HTMLElement[] {
+    return configs.map(({ title }) => {
+        const emptyQueue = buildQueueHtml(title, []);
+        anchor.insertAdjacentElement("beforebegin", emptyQueue);
+        return emptyQueue;
+    });
+}
+
+/** Fetches one queue and replaces its placeholder with the result, or removes it on failure */
+async function loadQueue({ title, query }: QueueConfig, placeholder: HTMLElement): Promise<void> {
+    const items = await fetchQueueData(query);
+
+    if (items) {
+        placeholder.replaceWith(buildQueueHtml(title, items));
+        LOGGER.debug(`Loaded queue [${title}]: ${items.length}`);
+    } else {
+        placeholder.remove();
+        LOGGER.error(`Failed to load queue items [${title}]`);
+    }
+}
+
+export async function injectQueues(): Promise<void> {
+    clearQueues();
 
     // Get element to inject queues before
     const mainFeedElem = document.querySelector(CONFIG.selectors.mainFeed);
     if (!mainFeedElem) return;
 
-    // Create placeholder elements queues for progressive item adding
-    const slots = queueConfigs.map(({ title }) => {
-        const emptyQueue = buildQueueHtml(title, []);
-        mainFeedElem.insertAdjacentElement("beforebegin", emptyQueue);
-        return { title, placeholderElem: emptyQueue };
-    });
+    const placeholders = insertPlaceholders(QUEUES, mainFeedElem);
 
     // Fetch queues concurrently and stream data into UI as it's received
-    await Promise.all(
-        queueConfigs.map(async ({ query }, index) => {
-            const { title, placeholderElem } = slots[index];
-            const items = await fetchQueueData(query);
-
-            if (items) {
-                const html = buildQueueHtml(title, items);
-                placeholderElem.replaceWith(html);
-                LOGGER.debug(`Loaded queue [${title}]: ${items.length}`);
-            } else {
-                placeholderElem.remove();
-                LOGGER.error(`Failed to load queue items [${title}]`);
-            }
-        })
-    );
+    await Promise.all(QUEUES.map((queue, index) => loadQueue(queue, placeholders[index])));
 }
 
-function buildQueueHtml(title: string, items: QueueItem[], lastUpdated?: string): HTMLElement {
-    const details = document.createElement("details");
-    details.className = "better-gh-dash-queue";
-    details.open = true;
-
-    details.innerHTML = `
+function buildQueueHeader(title: string, count: number): string {
+    return `
         <summary class="better-gh-dash-queue-header">
             <div class="better-gh-dash-queue-header-title">${title}</div>
             <div class="better-gh-dash-queue-header-info">
-                <span>${items.length} item${items.length !== 1 ? "s" : ""}</span>
-                ${lastUpdated ? `<span class="better-gh-dash-queue-header-updated">${lastUpdated}</span>` : ""}
+                <span>${count} item${count !== 1 ? "s" : ""}</span>
             </div>
         </summary>
+    `;
+}
+
+function buildQueueList(items: QueueItem[]): string {
+    return `
         <ul class="better-gh-dash-queue-list">
             ${
                 items.length === 0
@@ -73,6 +85,14 @@ function buildQueueHtml(title: string, items: QueueItem[], lastUpdated?: string)
             }
         </ul>
     `;
+}
+
+function buildQueueHtml(title: string, items: QueueItem[]): HTMLElement {
+    const details = document.createElement("details");
+    details.className = "better-gh-dash-queue";
+    details.open = true;
+
+    details.innerHTML = buildQueueHeader(title, items.length) + buildQueueList(items);
     return details;
 }
 
@@ -105,6 +125,61 @@ function buildQueueItemHtml(item: QueueItem): HTMLElement {
     return link;
 }
 
+/** The fields of GitHub's `blackbirdSearchRoute` search JSON that the queues read */
+interface SearchResult {
+    number: number;
+    hl_title: string;
+    state: string;
+    author_name: string;
+    author_avatar_url: string;
+    num_comments: number;
+    created: string;
+    repo: { repository: { owner_login: string; name: string } };
+}
+
+interface SearchRoute {
+    page_count?: number;
+    results?: SearchResult[];
+}
+
+/** Requests one page of search results; returns `null` when the response is an error */
+async function fetchSearchPage(query: Query, page: number): Promise<SearchRoute | null> {
+    const params = new URLSearchParams({
+        q: query.query,
+        type: query.type,
+        p: "" + page,
+    });
+    const response = await fetch(`${CONFIG.search.endpoint}?${params}`, {
+        headers: {
+            Accept: "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+        },
+    });
+    if (!response.ok) return null;
+
+    const json = await response.json();
+    return json?.payload?.blackbirdSearchRoute ?? {};
+}
+
+/** Converts a raw search result into a normalized queue item */
+function toQueueItem(result: SearchResult, type: Query["type"]): QueueItem {
+    const owner = result.repo.repository.owner_login;
+    const name = result.repo.repository.name;
+    const kind = type === "pullrequests" ? "pull" : "issues";
+
+    return {
+        number: result.number,
+        title: result.hl_title,
+        href: `/${owner}/${name}/${kind}/${result.number}`,
+        state: result.state,
+        repo: `${owner}/${name}`,
+        authorName: result.author_name,
+        authorAvatarUrl: result.author_avatar_url,
+        numComments: result.num_comments,
+        createdAt: result.created,
+    };
+}
+
 async function fetchQueueData(query: Query): Promise<QueueItem[] | null> {
     LOGGER.debug(`Fetching data for query: ${query.query}`);
 
@@ -114,47 +189,16 @@ async function fetchQueueData(query: Query): Promise<QueueItem[] | null> {
 
     // Loop through each page of results
     for (let page = 1; page <= pageCount && page <= CONFIG.search.maxPages; page++) {
-        // Send request to get query data
-        const params = new URLSearchParams({
-            q: query.query,
-            type: query.type,
-            p: "" + page,
-        });
-        const response = await fetch(`${CONFIG.search.endpoint}?${params}`, {
-            headers: {
-                Accept: "application/json",
-                "X-Requested-With": "XMLHttpRequest",
-            },
-        });
-
         // Stop fetching if response returns an error
-        if (!response.ok) break;
-
-        // Parse JSON from response
-        const json = await response.json();
-        const route = json?.payload?.blackbirdSearchRoute;
+        const route = await fetchSearchPage(query, page);
+        if (!route) break;
 
         // Update total page count from response
-        pageCount = clamp(route?.page_count ?? 1, 1, CONFIG.search.maxPages);
+        pageCount = clamp(route.page_count ?? 1, 1, CONFIG.search.maxPages);
 
         // Convert page results into standard format
-        const searchResults = route?.results ?? [];
-        for (const result of searchResults) {
-            const owner = result.repo.repository.owner_login;
-            const name = result.repo.repository.name;
-            const kind = query.type === "pullrequests" ? "pull" : "issues";
-
-            items.push({
-                number: result.number,
-                title: result.hl_title,
-                href: `/${owner}/${name}/${kind}/${result.number}`,
-                state: result.state,
-                repo: `${owner}/${name}`,
-                authorName: result.author_name,
-                authorAvatarUrl: result.author_avatar_url,
-                numComments: result.num_comments,
-                createdAt: result.created,
-            });
+        for (const result of route.results ?? []) {
+            items.push(toQueueItem(result, query.type));
         }
 
         // Wait between pages to prevent rate limiting

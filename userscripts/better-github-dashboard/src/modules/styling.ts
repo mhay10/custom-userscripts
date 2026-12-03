@@ -4,60 +4,51 @@ import { STATE } from "../state";
 import sidebarCss from "../../lib/sidebarStyles.css?inline";
 import queueCss from "../../lib/queueStyles.css?inline";
 
-/** Injects a stylesheet that hides GitHub's Copilot widget, "show more" button, and original repo list */
-export function hideUiElements(): void {
-    // Don't re-hide if already hidden
-    if (STATE.copilotHidden) return;
-
-    // Get Content Security Policy nonce and apply to a style tag
-    const style = document.createElement("style");
-    const nonce = getCspNonce();
-    if (nonce) style.nonce = nonce;
-
-    // Set style contents to hide the copilot widget
-    style.textContent = `
-        ${CONFIG.selectors.copilotElems}, ${CONFIG.selectors.copilotElems} *,
-        ${CONFIG.selectors.sideShowMoreButton}, ${CONFIG.selectors.sideShowMoreButton} *,
-        ${CONFIG.selectors.repoList}, ${CONFIG.selectors.repoList} * {
+/** Builds the CSS that hides GitHub's Copilot widget, "show more" button, and original repo list */
+function buildHideRules(): string {
+    const { copilotElems, sideShowMoreButton, repoList } = CONFIG.selectors;
+    return `
+        ${copilotElems}, ${copilotElems} *,
+        ${sideShowMoreButton}, ${sideShowMoreButton} *,
+        ${repoList}, ${repoList} * {
             display: none !important;
             visibility: hidden !important;
             height: 0 !important;
         }
     `;
+}
+
+/** Appends a nonce'd style tag with the given CSS, skipping it when a tag with the same id exists */
+function injectStyleTag(css: string, id?: string): void {
+    // Skip if styles have already been injected
+    if (id && document.getElementById(id)) return;
+
+    // Get Content Security Policy nonce and apply to a style tag
+    const style = document.createElement("style");
+    const nonce = getCspNonce();
+    if (nonce) style.nonce = nonce;
+    if (id) style.id = id;
+    style.textContent = css;
 
     // Add the style tag to the DOM
     (document.head || document.documentElement).appendChild(style);
+}
+
+/** Injects a stylesheet that hides GitHub's Copilot widget, "show more" button, and original repo list */
+export function hideUiElements(): void {
+    // Don't re-hide if already hidden
+    if (STATE.copilotHidden) return;
+
+    injectStyleTag(buildHideRules());
     STATE.copilotHidden = true;
 }
 
 /** Injects the custom sidebar stylesheet */
 export function injectSidebarStyles(): void {
-    // Skip if styles have already been injected
-    if (document.getElementById("better-gh-dash-sidebar-styles")) return;
-
-    // Create style tag and copy CSS file contents to it
-    const styleElem = document.createElement("style");
-    const nonce = getCspNonce();
-    if (nonce) styleElem.nonce = nonce;
-    styleElem.id = "better-gh-dash-sidebar-styles";
-    styleElem.textContent = sidebarCss;
-
-    // Add style tag to DOM
-    document.head.appendChild(styleElem);
+    injectStyleTag(sidebarCss, "better-gh-dash-sidebar-styles");
 }
 
 /** Injects the custom queues stylesheet */
 export function injectQueueStyles(): void {
-    // Skip if styles have already been injected
-    if (document.getElementById("better-gh-dash-queue-styles")) return;
-
-    // Create style tag and copy CSS file contents to it
-    const styleElem = document.createElement("style");
-    const nonce = getCspNonce();
-    if (nonce) styleElem.nonce = nonce;
-    styleElem.id = "better-gh-dash-queue-styles";
-    styleElem.textContent = queueCss;
-
-    // Add style tag to DOM
-    document.head.appendChild(styleElem);
+    injectStyleTag(queueCss, "better-gh-dash-queue-styles");
 }
