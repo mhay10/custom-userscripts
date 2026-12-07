@@ -1,0 +1,17 @@
+{
+    "name": "@userscripts/lumo-ai-wide-mode",
+    "version": "0.0.0",
+    "description": "Makes Proton's Lumo AI chat area wider",
+    "private": true,
+    "type": "module",
+    "main": "./dist/lumo-ai-wide-mode.user.js",
+    "scripts": {
+        "dev": "vite",
+        "build": "tsc && vite build",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "@repo/common-utils": "*"
+    },
+    "devDependencies": {}
+}
