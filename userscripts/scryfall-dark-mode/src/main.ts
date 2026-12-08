@@ -1,7 +1,7 @@
 import { waitForElement } from "@repo/common-utils";
 import { LOGGER } from "./logger";
-import { injectStyles } from "./styles";
-import { addDarkModeToggle } from "./toggle";
+import { injectStyles, setStylesEnabled } from "./styles";
+import { addDarkModeToggle, getSavedThemePreference } from "./toggle";
 
 // Flag to check if script has already been injected
 const INJECTED_ATTR = "data-scryfall-dark-mode";
@@ -13,6 +13,7 @@ async function main(): Promise<void> {
     }
     document.documentElement.setAttribute(INJECTED_ATTR, "");
 
+    // Inject the dark mode styles into the page
     if (injectStyles()) {
         LOGGER.info("Scryfall dark mode styles injected");
     } else {
@@ -20,9 +21,14 @@ async function main(): Promise<void> {
         return;
     }
 
-    // Add light/dark mode toggle button to header (wait for it to exist)
+    // Set the initial theme after header is loaded
     waitForElement<HTMLElement>("#header .header-links").then((header) => {
+        // Add the toggle button to the header
         addDarkModeToggle(header);
+
+        // Set the initial theme based on saved preference
+        const savedPref = getSavedThemePreference();
+        setStylesEnabled(savedPref);
     });
 }
 

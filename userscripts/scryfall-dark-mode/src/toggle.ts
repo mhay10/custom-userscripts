@@ -12,6 +12,16 @@ function setToggleIcon(toggle: HTMLElement, svg: string): void {
     });
 }
 
+/** Gets the saved dark mode preference from localStorage, defaulting to dark mode. */
+export function getSavedThemePreference(): boolean {
+    const preference = localStorage.getItem("scryfall-dark-mode-theme");
+    // Default to dark mode if no preference is saved
+    if (preference === null) {
+        return true;
+    }
+    return preference === "dark";
+}
+
 /** Injects a toggle link into #header that enables/disables the dark mode style sheet. */
 export function addDarkModeToggle(header: HTMLElement): void {
     // Create toggle button and add to header
@@ -26,7 +36,8 @@ export function addDarkModeToggle(header: HTMLElement): void {
     header.appendChild(toggle);
     LOGGER.info("Scryfall dark mode toggle added to header");
 
-    let enabled = true;
+    // Get saved preference, defaulting to dark mode
+    let enabled = getSavedThemePreference();
 
     // Add event listener to switch themes when clicked
     // Using document-level delegation because element-level listeners don't fire
@@ -36,6 +47,8 @@ export function addDarkModeToggle(header: HTMLElement): void {
         const button = target.closest<HTMLElement>("#scryfall-dark-mode-toggle");
         if (button) {
             enabled = !enabled;
+            // Save preference to localStorage
+            localStorage.setItem("scryfall-dark-mode-theme", enabled ? "dark" : "light");
             setStylesEnabled(enabled);
 
             setToggleIcon(button, enabled ? toggleLightSvg : toggleDarkSvg);
