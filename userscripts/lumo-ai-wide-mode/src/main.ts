@@ -1,4 +1,3 @@
-// import { waitForElement } from "@repo/common-utils";
 import { LOGGER } from "./logger";
 
 const CHAT_WIDTH = "85%";

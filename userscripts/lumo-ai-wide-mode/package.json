@@ -1,6 +1,6 @@
 {
     "name": "@userscripts/lumo-ai-wide-mode",
-    "version": "0.0.0",
+    "version": "0.1.0",
     "description": "Makes Proton's Lumo AI chat area wider",
     "private": true,
     "type": "module",
