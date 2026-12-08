@@ -2,7 +2,7 @@
 input,
 textarea,
 select,
-button:not(#scryfall-dark-mode-toggle),
+button:not(#scryfall-dark-mode-toggle):not(.card-grid-item-transform-button),
 .button,
 .btn,
 input[type="text"],
