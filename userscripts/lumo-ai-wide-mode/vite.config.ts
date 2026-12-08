@@ -33,17 +33,17 @@ export default defineConfig({
                 version: pkg.version,
                 description: "Makes Proton's Lumo AI chat area wider",
                 author: "mhay10",
-                icon: "https://www.google.com/s2/favicons?sz=64&domain=<CHANGE ME>",
+                icon: "https://www.google.com/s2/favicons?sz=64&domain=lumo.proton.me",
 
                 // Homepage/Update Info
                 homepage: "https://github.com/mhay10/custom-userscripts",
                 downloadURL:
-                    "https://github.com/mhay10/custom-userscripts/releases/latest/download/<CHANGE ME>.user.js",
+                    "https://github.com/mhay10/custom-userscripts/releases/latest/download/Lumo-Ai-Wide-Mode.user.js",
                 updateURL:
-                    "https://github.com/mhay10/custom-userscripts/releases/latest/download/<CHANGE ME>.meta.js",
+                    "https://github.com/mhay10/custom-userscripts/releases/latest/download/Lumo-Ai-Wide-Mode.meta.js",
 
                 // Userscript Permissions
-                match: "<CHANGE ME>",
+                match: "https://lumo.proton.me/*",
                 "run-at": "document-end",
             },
         }),
