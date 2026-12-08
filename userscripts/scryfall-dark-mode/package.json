@@ -1,6 +1,6 @@
 {
     "name": "@userscripts/scryfall-dark-mode",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "description": "Dark mode for Scryfall on every page",
     "private": true,
     "type": "module",
