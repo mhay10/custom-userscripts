@@ -14,8 +14,8 @@ function setToggleIcon(toggle: HTMLElement, svg: string): void {
 
 /** Gets the saved dark mode preference from localStorage, defaulting to dark mode. */
 export function getSavedThemePreference(): boolean {
-    const preference = localStorage.getItem("scryfall-dark-mode-theme");
     // Default to dark mode if no preference is saved
+    const preference = localStorage.getItem("scryfall-dark-mode-theme");
     if (preference === null) {
         return true;
     }
@@ -47,6 +47,7 @@ export function addDarkModeToggle(header: HTMLElement): void {
         const button = target.closest<HTMLElement>("#scryfall-dark-mode-toggle");
         if (button) {
             enabled = !enabled;
+
             // Save preference to localStorage
             localStorage.setItem("scryfall-dark-mode-theme", enabled ? "dark" : "light");
             setStylesEnabled(enabled);
