@@ -42,7 +42,11 @@ export default defineConfig({
                     "https://github.com/mhay10/custom-userscripts/releases/latest/download/Better-Github-Dashboard.meta.js",
 
                 // Userscript Permissions
-                match: ["https://github.com/", "https://github.com/dashboard"],
+                match: [
+                    "https://github.com/",
+                    "https://github.com/dashboard",
+                    "https://github.com/feed",
+                ],
                 connect: "github.com",
                 "run-at": "document-end",
             },

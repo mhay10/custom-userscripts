@@ -9,7 +9,7 @@ export const CONFIG: Config = {
         copilotElems: '.copilotPreview__container, react-partial[partial-name*="copilot"]',
 
         // Sidebar Repo selectors
-        repoList: 'react-partial[partial-name="dashboard-repositories"]',
+        repoList: 'nav[data-testid="dashboard-repositories"]',
         repoPaginationForm: "form.js-ajax-pagination, form.js-more-repos-form",
         repoPaginationNext: 'input[name="repos_cursor"]',
         sideShowMoreButton: 'button[data-testid="dynamic-side-panel-items-show-more"]',
