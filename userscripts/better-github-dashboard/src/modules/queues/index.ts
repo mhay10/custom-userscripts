@@ -1,7 +1,7 @@
 import { CONFIG } from "../../config";
 import { LOGGER } from "../../logger";
 import { fetchQueueData } from "./api";
-import { buildQueueHtml, clearQueues, insertPlaceholders } from "./dom";
+import { buildQueueHtml, clearQueues, insertPlaceholders } from "./render";
 import { QueueConfig } from "./types";
 
 /** Queues shown above the main feed, in display order */
