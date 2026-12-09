@@ -25,6 +25,19 @@ A collection of custom userscripts that I occasionally use, built with TypeScrip
         - Displays active pull requests and issues (review-requested PRs, authored PRs, assigned issues)
         - Custom styled sidebar UI
 
+- **Lumo Ai Wide Mode**
+    - Makes Proton's Lumo AI chat area wider
+    - Supports:
+        - https://lumo.proton.me/*
+
+- **Scryfall Dark Mode**
+    - Dark mode for Scryfall on every page
+    - Supports:
+        - https://scryfall.com/*
+    - Features:
+        - Adds a toggle button to the header to switch themes
+        - Remembers theme preference in local storage
+
 ## Development
 
 This repository is an npm workspaces monorepo: each userscript lives in its own workspace under `userscripts/`, and shared helpers live in the `@repo/common-utils` workspace
