@@ -20,7 +20,6 @@ async function init(): Promise<void> {
 
     // Re-run on Turbo navigation stuff
     document.addEventListener("turbo:load", () => {
-        LOGGER.debug("Turbo page load detected. Re-running UI injection");
         injectUI();
     });
 }

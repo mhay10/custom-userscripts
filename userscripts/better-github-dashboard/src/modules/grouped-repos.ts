@@ -1,6 +1,5 @@
 import { delay, escapeHtml } from "@repo/common-utils";
 import { CONFIG } from "../config";
-import { LOGGER } from "../logger";
 import { STATE } from "../state";
 import { RepoData } from "../types";
 
@@ -34,8 +33,6 @@ export async function injectCategorizedRepos(): Promise<void> {
     // Loop while the form cursor exists
     let lastPage = false;
     for (let pageNum = 1; pageNum <= CONFIG.pagination.maxPages && !lastPage; pageNum++) {
-        LOGGER.debug(`Fetching page ${pageNum} of repos...`);
-
         // Stop fetching if the response returns an error
         const html = await fetchRepoPage(pageNum);
         if (!html) break;
