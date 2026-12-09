@@ -107,7 +107,7 @@ function parseRepoNode(node: HTMLElement): RepoData | null {
 }
 
 /** Builds a collapsible category section containing a sorted list of repo links */
-function buildCategoryHtml(category: string, repos: RepoData[]): HTMLElement {
+function buildCategoryHtml(category: string, repos: RepoData[], forceOpen: boolean): HTMLElement {
     const categoryElem = document.createElement("div");
     categoryElem.className = "better-gh-dash-repo-category";
 
@@ -123,7 +123,7 @@ function buildCategoryHtml(category: string, repos: RepoData[]): HTMLElement {
         .join("");
 
     categoryElem.innerHTML = `
-        <details ${category === "Personal" ? "open" : ""}>
+        <details ${forceOpen || category === "Personal" ? "open" : ""}>
             <summary data-category="${category}">${category} (${repos.length})</summary>
             <ul>
                 ${repoList}
@@ -134,13 +134,17 @@ function buildCategoryHtml(category: string, repos: RepoData[]): HTMLElement {
     return categoryElem;
 }
 
-/** Gets the grouped repos container, creating it before the original repo list when missing */
+/** Gets the element that holds the repo groups, creating the search box and container when missing */
 function getOrCreateRepoContainer(existingList: HTMLElement): HTMLElement | null {
     const existing = document.querySelector<HTMLElement>(CONFIG.selectors.categorizedRepoList);
     if (existing) {
-        // Clear HTML contents if it already exists
-        existing.innerHTML = "";
-        return existing;
+        const groups = existing.querySelector<HTMLElement>(CONFIG.selectors.repoGroups);
+        if (groups) {
+            // Only the groups are cleared so the search box keeps its text and focus
+            groups.innerHTML = "";
+            return groups;
+        }
+        existing.remove();
     }
 
     if (!existingList.parentElement) return null;
@@ -148,9 +152,22 @@ function getOrCreateRepoContainer(existingList: HTMLElement): HTMLElement | null
     const container = document.createElement("div");
     container.setAttribute("id", CONFIG.selectors.categorizedRepoList.slice(1));
 
+    const searchInput = document.createElement("input");
+    searchInput.id = CONFIG.selectors.repoSearchInput.slice(1);
+    searchInput.type = "search";
+    searchInput.placeholder = "Search repositories";
+    searchInput.setAttribute("aria-label", "Search repositories");
+    searchInput.autocomplete = "off";
+    searchInput.addEventListener("input", renderRepos);
+
+    const groups = document.createElement("div");
+    groups.id = CONFIG.selectors.repoGroups.slice(1);
+
+    container.append(searchInput, groups);
+
     // Add newly created element to DOM
     existingList.parentElement.insertBefore(container, existingList);
-    return container;
+    return groups;
 }
 
 /**
@@ -192,15 +209,31 @@ function renderRepos(): void {
     const categoriesElem = getOrCreateRepoContainer(existingList);
     if (!categoriesElem) return;
 
+    // Narrow repos to those whose owner/name path contains the search text
+    const query = document
+        .querySelector<HTMLInputElement>(CONFIG.selectors.repoSearchInput)
+        ?.value.trim()
+        .toLowerCase();
+    const repos = query
+        ? Array.from(STATE.repos.values()).filter((repo) => repo.path.toLowerCase().includes(query))
+        : STATE.repos.values();
+
     // Convert each group to HTML and add to DOM
     const docFrag = document.createDocumentFragment();
-    groupReposByOwner(STATE.repos.values()).forEach((repos, category) => {
-        docFrag.appendChild(buildCategoryHtml(category, repos));
+    groupReposByOwner(repos).forEach((groupRepos, category) => {
+        docFrag.appendChild(buildCategoryHtml(category, groupRepos, !!query));
     });
+    if (query && !docFrag.hasChildNodes()) {
+        const empty = document.createElement("p");
+        empty.className = "better-gh-dash-repo-empty";
+        empty.textContent = "No matching repositories";
+        docFrag.appendChild(empty);
+    }
     categoriesElem.appendChild(docFrag);
 
-    // Keep personal category from closing due to GitHub's post-render logic
-    keepPersonalCategoryOpen(categoriesElem);
+    // Keep categories from closing due to GitHub's post-render logic
+    if (query) keepAllCategoriesOpen(categoriesElem);
+    else keepPersonalCategoryOpen(categoriesElem);
 }
 
 /** Tracks whether the user clicked the summary, which means a close is theirs and must stay */
@@ -231,6 +264,13 @@ function reopenWhileSettling(elem: HTMLDetailsElement, isUserToggled: () => bool
 
     // Stop watching after the settle window
     setTimeout(() => observer.disconnect(), CONFIG.delays.personalOpenSettle);
+}
+
+/** Keeps every group open while searching, so GitHub's reflow can't close the matches */
+function keepAllCategoriesOpen(container: HTMLElement): void {
+    container.querySelectorAll<HTMLDetailsElement>("details").forEach((elem) => {
+        reopenWhileSettling(elem, watchUserToggle(elem.querySelector("summary")));
+    });
 }
 
 /** Re-opens the Personal group if GitHub's post-render reflow closes it within the settle window */

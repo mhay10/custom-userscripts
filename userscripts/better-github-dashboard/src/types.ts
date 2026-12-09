@@ -22,6 +22,8 @@ interface Selectors {
     repoPaginationNext: string;
     sideShowMoreButton: string;
     categorizedRepoList: string;
+    repoSearchInput: string;
+    repoGroups: string;
     personalRepoList: string;
 }
 

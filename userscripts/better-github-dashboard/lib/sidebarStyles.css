@@ -7,6 +7,29 @@
     margin-bottom: 16px;
 }
 
+#better-gh-dash-repo-search {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 5px 12px;
+    font-size: 13px;
+    color: var(--fgColor-default);
+    background: var(--bgColor-default);
+    border: 1px solid var(--borderColor-default);
+    border-radius: 6px;
+}
+
+#better-gh-dash-repo-search:focus {
+    outline: 2px solid var(--fgColor-accent, #0969da);
+    outline-offset: -1px;
+}
+
+.better-gh-dash-repo-empty {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--fgColor-muted);
+}
+
 .better-gh-dash-repo-category details {
     border: 1px solid var(--borderColor-default);
     border-radius: 6px;

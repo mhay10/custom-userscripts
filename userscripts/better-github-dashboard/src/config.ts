@@ -16,6 +16,8 @@ export const CONFIG: Config = {
 
         // Custom UI selectors
         categorizedRepoList: "#better-gh-dash-repos-list",
+        repoSearchInput: "#better-gh-dash-repo-search",
+        repoGroups: "#better-gh-dash-repo-groups",
         personalRepoList: 'details:has(> summary[data-category="Personal"])',
     },
     delays: {
