@@ -43,15 +43,15 @@ A collection of custom userscripts that I occasionally use, built with TypeScrip
 This repository is an npm workspaces monorepo: each userscript lives in its own workspace under `userscripts/`, and shared helpers live in the `@repo/common-utils` workspace
 
 ```bash
-npm install                             # install dependencies and link workspaces
+npm install                                             # install dependencies and link workspaces
 
-npm run dev -w @userscripts/<name>      # watch-build a single userscript
-npm run build -w @userscripts/<name>    # build a single userscript (tsc + vite)
-npm run build                           # build all userscripts
+npm run dev -w @userscripts/<name>                      # watch-build a single userscript
+npm run build -w @userscripts/<name>                    # build a single userscript (tsc + vite)
+npm run build                                           # build all userscripts
 
-npm run lint                            # eslint across the repo
-npm run lint:fix                        # eslint with auto-fix
-npm run format                          # prettier across the repo
+npm run lint                                            # eslint across the repo
+npm run lint:fix                                        # eslint with auto-fix
+npm run format                                          # prettier across the repo
 ```
 
 Pre-commit hooks (husky + lint-staged) automatically lint and format staged files
@@ -67,7 +67,7 @@ import { createLogger, waitForElement } from "@repo/common-utils";
 Scaffold a new workspace with:
 
 ```bash
-npm run create <name>                   # name in kebab-case, e.g. my-cool-script
+npm run create <name>                                   # name in kebab-case, e.g. my-cool-script
 npm run create <name> -- --desc "Does something cool"
 ```
 

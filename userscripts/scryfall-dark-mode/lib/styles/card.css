@@ -54,24 +54,31 @@
 }
 
 /* /card - legality badges softened */
-div.card-legality-item > dd {
+.card-legality-status > .card-legality-status-detail {
     color: var(--sdm-text) !important;
 }
-div.card-legality-item > dd.legal {
+.card-legality-status > .card-legality-status-badge.legal {
     background-color: var(--sdm-legal) !important;
 }
-div.card-legality-item > dd.legal.gamechanger,
-div.card-legality-item > dd.legal.asterisk {
-    background-color: var(--sdm-legal-special) !important;
+.card-legality-status > .card-legality-status-badge.gold {
+    background-color: var(--sdm-gold) !important;
 }
-div.card-legality-item > dd.not-legal {
+.card-legality-status > .card-legality-status-badge.not-legal {
     background-color: var(--sdm-not-legal) !important;
 }
-div.card-legality-item > dd.banned {
+.card-legality-status > .card-legality-status-badge.banned {
     background-color: var(--sdm-banned) !important;
 }
-div.card-legality-item > dd.restricted {
+.card-legality-status > .card-legality-status-badge.restricted {
     background-color: var(--sdm-restricted) !important;
+}
+
+/* /card - card legality warning text */
+.card-legality-warning-note {
+    color: var(--sdm-text-muted) !important;
+}
+.card-legality-warning-note a {
+    color: var(--sdm-accent) !important;
 }
 
 /* /card - #rulings */
